@@ -48,12 +48,16 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.foundation.layout.size
@@ -85,6 +89,8 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import kotlin.random.Random
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Brush
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -132,38 +138,98 @@ fun AppNavHost(navController: NavHostController) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit, onRegister: () -> Unit, onForgot: () -> Unit) {
-    var emailOrPhone by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var showPassword by remember { mutableStateOf(false) }
-    Scaffold(topBar = { TopAppBar(title = { Text("Login") }) }) { inner ->
-        Column(
-            modifier = Modifier
-                .padding(inner)
-                .padding(16.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(text = "Collision Catcher", style = MaterialTheme.typography.headlineLarge)
-            Spacer(Modifier.height(24.dp))
-            OutlinedTextField(value = emailOrPhone, onValueChange = { emailOrPhone = it }, label = { Text("Email or Phone") }, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Password") },
-                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = { Text(if (showPassword) "Hide" else "Show", modifier = Modifier.clickable { showPassword = !showPassword }) },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onForgot, modifier = Modifier.align(Alignment.End)) { Text("Forgot Password?") }
-            Spacer(Modifier.height(16.dp))
-            Button(onClick = onLoginSuccess, modifier = Modifier.fillMaxWidth()) { Text("Login") }
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onRegister, modifier = Modifier.fillMaxWidth()) { Text("Don’t have an account? Register") }
-        }
-    }
+	var emailOrPhone by remember { mutableStateOf("") }
+	var password by remember { mutableStateOf("") }
+	var showPassword by remember { mutableStateOf(false) }
+
+	Scaffold(topBar = { }) { inner ->
+		Box(
+			modifier = Modifier
+				.padding(inner)
+				.fillMaxSize()
+				.background(
+					Brush.linearGradient(
+						colors = listOf(
+							Color(0xFF0F2027),
+							Color(0xFF203A43),
+							Color(0xFF2C5364)
+						)
+					)
+				),
+			contentAlignment = Alignment.Center
+		) {
+			Card(
+				modifier = Modifier
+					.padding(horizontal = 24.dp)
+					.fillMaxWidth(),
+				shape = RoundedCornerShape(20.dp),
+				colors = CardDefaults.cardColors(
+					containerColor = Color.White.copy(alpha = 0.96f)
+				),
+				elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+			) {
+				Column(
+					modifier = Modifier.padding(24.dp),
+					horizontalAlignment = Alignment.CenterHorizontally
+				) {
+					Text(
+						text = "Collision Catcher",
+						style = MaterialTheme.typography.headlineMedium,
+						fontWeight = FontWeight.Bold
+					)
+					Spacer(Modifier.height(6.dp))
+					Text(
+						text = "Welcome back",
+						style = MaterialTheme.typography.bodyMedium,
+						color = MaterialTheme.colorScheme.onSurfaceVariant
+					)
+					Spacer(Modifier.height(20.dp))
+
+					OutlinedTextField(
+						value = emailOrPhone,
+						onValueChange = { emailOrPhone = it },
+						label = { Text("Email or Phone") },
+						leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+						modifier = Modifier.fillMaxWidth()
+					)
+					Spacer(Modifier.height(12.dp))
+					OutlinedTextField(
+						value = password,
+						onValueChange = { password = it },
+						label = { Text("Password") },
+						leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+						visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+						trailingIcon = {
+							IconButton(onClick = { showPassword = !showPassword }) {
+								Icon(
+									imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+									contentDescription = if (showPassword) "Hide password" else "Show password"
+								)
+							}
+						},
+						modifier = Modifier.fillMaxWidth()
+					)
+
+					Spacer(Modifier.height(6.dp))
+					Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+						TextButton(onClick = onForgot) { Text("Forgot Password?") }
+					}
+
+					Spacer(Modifier.height(6.dp))
+					Button(onClick = onLoginSuccess, modifier = Modifier.fillMaxWidth()) { Text("Sign in") }
+					Spacer(Modifier.height(10.dp))
+					OutlinedCard(
+						modifier = Modifier.fillMaxWidth(),
+						onClick = onRegister
+					) {
+						Box(modifier = Modifier.padding(12.dp), contentAlignment = Alignment.Center) {
+							Text("Don't have an account? Register")
+						}
+					}
+				}
+			}
+		}
+	}
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -324,40 +390,47 @@ fun HomeDashboard(onOpenContacts: () -> Unit, onOpenTips: () -> Unit) {
                     }
                 )
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 140.dp)
+                        .padding(20.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        when (collisionRisk) {
-                            "HIGH" -> Icons.Default.Warning
-                            "MEDIUM" -> Icons.Default.Warning
-                            else -> Icons.Default.CheckCircle
-                        },
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = when (collisionRisk) {
-                            "HIGH" -> Color(0xFFD32F2F)
-                            "MEDIUM" -> Color(0xFFFF9800)
-                            else -> Color(0xFF4CAF50)
-                        }
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "Collision Risk: $collisionRisk",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = when (collisionRisk) {
-                            "HIGH" -> Color(0xFFD32F2F)
-                            "MEDIUM" -> Color(0xFFFF9800)
-                            else -> Color(0xFF4CAF50)
-                        }
-                    )
-                    Text(
-                        text = "Last updated: $lastUpdate",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            when (collisionRisk) {
+                                "HIGH" -> Icons.Default.Warning
+                                "MEDIUM" -> Icons.Default.Warning
+                                else -> Icons.Default.CheckCircle
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(48.dp),
+                            tint = when (collisionRisk) {
+                                "HIGH" -> Color(0xFFD32F2F)
+                                "MEDIUM" -> Color(0xFFFF9800)
+                                else -> Color(0xFF4CAF50)
+                            }
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Collision Risk: $collisionRisk",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = when (collisionRisk) {
+                                "HIGH" -> Color(0xFFD32F2F)
+                                "MEDIUM" -> Color(0xFFFF9800)
+                                else -> Color(0xFF4CAF50)
+                            }
+                        )
+                        Text(
+                            text = "Last updated: $lastUpdate",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -474,32 +547,37 @@ private fun ModernMetricCard(
             containerColor = color.copy(alpha = 0.1f)
         )
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 100.dp)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = color
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = color,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                textAlign = TextAlign.Center
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = color
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -519,24 +597,29 @@ private fun ActionButton(
         ),
         onClick = onClick
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 100.dp)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = color
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = color,
-                textAlign = TextAlign.Center
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = color
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -786,25 +869,30 @@ private fun SpeedStatCard(
             containerColor = color.copy(alpha = 0.1f)
         )
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 100.dp)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = color,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                textAlign = TextAlign.Center
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -1089,32 +1177,37 @@ private fun SecurityMetricCard(
             containerColor = color.copy(alpha = 0.1f)
         )
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 100.dp)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = color
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = color,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                textAlign = TextAlign.Center
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = color
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -1531,18 +1624,24 @@ fun ProfileScreen() {
                     Text(
                         text = userName,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
                     )
                     Text(
                         text = userEmail,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = "Member since $memberSince",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -1726,32 +1825,37 @@ private fun ProfileStatCard(
             containerColor = color.copy(alpha = 0.1f)
         )
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 100.dp)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = color
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = color,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                textAlign = TextAlign.Center
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = color
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = color,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
